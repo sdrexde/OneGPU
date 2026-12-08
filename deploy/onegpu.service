@@ -1,0 +1,19 @@
+[Unit]
+Description=OneGPU - one GPU, many AI workloads (dashboard + API + MCP)
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=simple
+# root is needed to start/stop systemd units and docker containers
+User=root
+WorkingDirectory=/opt/onegpu
+Environment=ONEGPU_CONFIG=/opt/onegpu/config.toml
+ExecStart=/opt/onegpu/.venv/bin/python -m onegpu.server
+Restart=on-failure
+RestartSec=5
+# open MCP streams would otherwise delay restarts by 90 s
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

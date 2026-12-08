@@ -1,0 +1,60 @@
+# OneGPU configuration - copy to config.toml and adjust.
+# Relative paths are resolved against the folder of this file.
+
+[server]
+bind = "127.0.0.1"          # use your LAN IP to reach the dashboard from other devices
+port = 8189
+data_dir = "data"           # token, dashboard login, state (keep it private, back it up)
+gpu_name = "RTX 3060 · 12 GB"   # shown in the sidebar
+allowed_hosts = []          # extra Host headers for /mcp, e.g. ["onegpu.lan:8189"]
+
+[comfyui]
+enabled = true
+url = "http://127.0.0.1:8188"
+container = "comfyui"       # docker container (see scripts/setup_comfyui.sh)
+link = ""                   # optional: URL of the ComfyUI web UI for the dashboard
+output_dir = "/opt/comfyui/storage-user/output"
+lora_dir = "/opt/comfyui/storage-models/models/loras"
+output_subfolder = "onegpu" # results land in <output_dir>/<output_subfolder>/
+
+[ollama]
+enabled = true
+service = "ollama"          # systemd unit
+url = "http://127.0.0.1:11434"
+
+# Any number of extra exclusive workloads: a systemd unit plus a health URL,
+# e.g. llama.cpp's llama-server. Each one becomes its own mode in the dashboard and MCP.
+# [[services]]
+# name = "qwen"                      # mode id (letters/digits)
+# label = "Qwen"
+# description = "llama-server, chat + vision"
+# service = "llama-qwen"             # systemd unit
+# url = "http://127.0.0.1:8092"
+# health_path = "/health"
+# openai_api = true                  # dashboard shows <url>/v1 as API address
+# link = "http://127.0.0.1:8092"     # optional: web UI link
+# startup_timeout = 240              # seconds to wait for the health URL
+
+# Optional: a service that speaks the OneGPU TTS API (/v1/tts, /v1/voices, ...)
+# enables the "Stimme" tab. Value = name of one of the [[services]] above.
+# [tts]
+# service = "tts"
+
+# Model files (inside ComfyUI's models folder). Defaults fit 12 GB cards and match
+# scripts/download_models.sh - only set what you want to change.
+[models.image]
+enabled = true
+# unet = "z_image_turbo_int8_convrot.safetensors"
+# clip = "qwen_3_4b_fp8_mixed.safetensors"
+# vae  = "ae.safetensors"
+
+[models.edit]
+enabled = true
+# unet = "flux-2-klein-4b.safetensors"
+
+[models.video]
+enabled = false             # needs ComfyUI-GGUF + ~23 GB of models
+# gguf = true
+
+[models.music]
+enabled = false             # needs the ACE-Step 1.5 files (~10 GB)
